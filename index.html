@@ -432,8 +432,8 @@
             <p id="fb-respect-text" class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium"></p>
           </div>
 
-          <div class="flex justify-end">
-            <button id="next-question-btn" disabled class="px-6 py-3 rounded-2xl bg-stonebg-200 text-slate-400 font-black text-sm transition cursor-not-allowed">
+          <div id="next-question-wrap" class="sticky bottom-2 z-30 mt-6 flex justify-center sm:justify-end rounded-2xl border-2 border-slate-200 bg-white/95 p-2.5 shadow-[0_8px_24px_rgba(15,23,42,0.16)] backdrop-blur">
+            <button id="next-question-btn" disabled aria-live="polite" class="w-full sm:w-auto min-h-[58px] px-7 py-4 rounded-xl border-2 border-slate-300 bg-slate-100 text-slate-700 font-black text-base sm:text-lg tracking-tight transition cursor-not-allowed">
               선택지를 먼저 골라주세요
             </button>
           </div>
@@ -1423,7 +1423,7 @@
         feedbackBox.classList.add('hidden');
         nextBtn.disabled = true;
         nextBtn.textContent = '선택지를 먼저 골라주세요';
-        nextBtn.className = 'px-6 py-3 rounded-2xl bg-slate-200 text-slate-400 font-black text-sm transition cursor-not-allowed';
+        nextBtn.className = 'w-full sm:w-auto min-h-[58px] px-7 py-4 rounded-xl border-2 border-slate-300 bg-slate-100 text-slate-700 font-black text-base sm:text-lg tracking-tight transition cursor-not-allowed';
       }
     }
 
@@ -1501,7 +1501,7 @@
       const nextBtn = document.getElementById('next-question-btn');
       nextBtn.disabled = false;
       nextBtn.textContent = isLast ? '🎉 라운드 결과 확인하기' : '다음 문제로 →';
-      nextBtn.className = 'px-6 py-3 rounded-2xl bg-gradient-to-r from-coral-500 to-rose-500 hover:from-coral-600 hover:to-rose-600 text-white font-black text-sm shadow-md transition transform active:scale-95 cursor-pointer';
+      nextBtn.className = 'w-full sm:w-auto min-h-[58px] px-7 py-4 rounded-xl border-2 border-rose-800 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-black text-base sm:text-lg tracking-tight shadow-lg shadow-rose-200 transition transform active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-rose-300 cursor-pointer';
     }
 
     function renderQuizResult(questions) {
