@@ -3,7 +3,7 @@
 GitHub Pages 정적 웹사이트 + Supabase Auth/Postgres를 사용하는 학급용 미니게임입니다.
 
 ## 파일 구성
-- `index.html`: 학생용 퀴즈 참여 및 답변 제출 페이지
+- `index.html`: 학생용 퀴즈 참여 및 답변 제출 페이지 (실시간 접속 친구 갤러리, 직접/무작위 짝 선택 포함)
 - `teacher.html`: 교사용 로그인 및 분석 대시보드
 - `supabase-config.js`: Supabase 프로젝트 URL, publishable/anon key, 학급 코드 설정
 - `supabase-schema.sql`: 테이블, 인덱스, RLS 정책 생성 SQL
@@ -18,6 +18,12 @@ GitHub Pages 정적 웹사이트 + Supabase Auth/Postgres를 사용하는 학급
 5. 파일 전체를 GitHub 저장소의 `main` 브랜치 루트에 업로드
 6. 저장소 Settings > Pages에서 Source를 GitHub Actions로 설정
 7. 배포 주소의 `/index.html`을 학생에게, `/teacher.html`을 교사에게 안내
+
+## 실시간 친구 갤러리
+- 학생이 익명 로그인하면 Supabase Realtime Presence에 접속 상태와 수업용 닉네임/성향 표시가 등록됩니다.
+- 같은 `classCode`를 사용하는 접속자만 같은 채널에서 서로 보입니다.
+- 갤러리에서 친구를 직접 선택하거나 무작위 배정할 수 있습니다.
+- 기본 서여진 캐릭터는 외부 이미지 파일 누락으로 깨지지 않도록 HTML 안에 SVG 기본 그림으로 포함했습니다. 원래 사용하던 캐릭터 이미지가 따로 있다면 파일을 전달해 주시면 해당 이미지로 교체할 수 있습니다.
 
 ## 보안
 브라우저에는 Supabase Publishable/anon key만 둡니다. `service_role` 또는 Secret key를 절대 업로드하지 마세요. 학생은 익명 인증으로 본인 응답만 제출·조회할 수 있고, 교사 전체 조회는 `respect_teacher_profiles` 등록 여부를 RLS 정책에서 검사합니다. 학생 닉네임은 개인 식별 정보가 아닌 수업용 별칭을 사용하세요.

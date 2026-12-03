@@ -110,6 +110,9 @@
       animation: heartRise 1.05s ease-out forwards;
     }
 
+    @media (max-width: 1023px) { #sidebar-rail.drawer-open { transform: translateX(0) !important; } }
+    @media (min-width: 1024px) { #sidebar-rail { transform: translateX(0) !important; } }
+
     /* 카드 뒤집기 */
     .perspective-1000 { perspective: 1000px; }
     .transform-style-3d {
@@ -299,7 +302,7 @@
     </section>
 
     <!-- 캐릭터 & 프로필 스테이지 ('서여진 기본' 버튼 클릭 시 서여진 이미지 자동 등록 + 본인 사진 업로드) -->
-    <section class="bg-white rounded-3xl border border-stonebg-200 shadow-card p-4 sm:p-5 mb-5">
+    <section id="profile-stage" class="bg-white rounded-3xl border border-stonebg-200 shadow-card p-4 sm:p-5 mb-5">
       <div class="flex flex-col md:flex-row items-center gap-4 sm:gap-6">
         <!-- 아바타 영역 -->
         <div class="relative shrink-0 flex flex-col items-center">
@@ -307,7 +310,7 @@
             <div class="w-28 h-32 sm:w-32 sm:h-36 rounded-3xl bg-stonebg-50 border border-stonebg-200 flex items-center justify-center overflow-hidden shadow-2xs animate-float transition group-hover:scale-[1.03]">
               <img
                 id="profile-avatar-img"
-                src="서여진_2.png"
+                src=""
                 alt="서여진 캐릭터"
                 class="w-full h-full object-cover"
               />
@@ -338,10 +341,13 @@
                 다름 존중 가이드
               </span>
             </div>
-            <button type="button" id="assign-buddy-btn" class="px-3.5 py-1.5 rounded-full bg-sage-600 hover:bg-sage-700 text-white text-xs font-black shadow-2xs transition transform active:scale-95 flex items-center gap-1.5">
-              <span>🎲</span>
-              <span>접속 모임 친구 무작위 배정</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="online-friend-count" class="px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-bold">🟢 접속 친구 0명</span>
+              <button type="button" id="open-friends-gallery-btn" class="px-3 py-1.5 rounded-full bg-white border border-sage-200 text-sage-700 hover:bg-sage-50 text-xs font-black transition">👥 친구 갤러리</button>
+              <button type="button" id="assign-buddy-btn" class="px-3.5 py-1.5 rounded-full bg-sage-600 hover:bg-sage-700 text-white text-xs font-black shadow-2xs transition transform active:scale-95 flex items-center gap-1.5">
+                <span>🎲</span><span>접속 친구 무작위 배정</span>
+              </button>
+            </div>
           </div>
 
           <div class="bg-stonebg-50 border border-stonebg-200 rounded-2xl p-3.5 sm:p-4">
@@ -616,6 +622,22 @@
     </div>
   </div>
 
+  <!-- 모달: 실시간 접속 친구 갤러리 -->
+  <div id="friends-gallery-modal" class="fixed inset-0 z-[60] bg-black/50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-hidden shadow-2xl border border-stonebg-200 flex flex-col">
+      <div class="px-5 py-4 bg-sage-50 border-b border-sage-100 flex items-center justify-between gap-3">
+        <div><h3 class="text-lg font-black text-slate-800">👯‍♀️ 지금 접속한 게임 친구</h3><p class="text-xs text-slate-500 mt-1">접속 중인 친구를 선택하거나 무작위로 짝을 정해 보세요.</p></div>
+        <button id="close-friends-gallery-btn" class="w-9 h-9 rounded-full bg-white border border-stonebg-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><span id="gallery-online-summary" class="text-xs font-bold text-emerald-700">접속 친구를 확인하고 있어요.</span><button id="refresh-friends-gallery-btn" class="text-xs font-bold text-sage-700 px-3 py-1.5 rounded-xl bg-sage-50">↻ 새로고침</button></div>
+        <div id="friends-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <div id="friends-gallery-empty" class="hidden text-center py-10 px-4 rounded-2xl bg-stonebg-50 border border-dashed border-stonebg-200"><div class="text-4xl mb-2">🌱</div><p class="font-bold text-slate-700">아직 함께 접속한 친구가 없어요.</p><p class="text-xs text-slate-500 mt-1">친구들에게 같은 게임 주소를 공유해 주세요.</p></div>
+        <p class="text-[11px] text-slate-400 mt-4">※ 접속 친구 목록은 같은 학급 코드로 현재 접속 중인 사용자만 표시합니다. 닉네임 외 개인정보는 공개하지 않습니다.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- 모달: 좌측 레일 부가 메뉴 -->
   <div id="rail-info-modal" class="fixed inset-0 z-50 bg-black/45 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stonebg-200 animate-pop relative">
@@ -778,8 +800,21 @@
     ];
 
     const DEFAULT_TEACHER_PIN = '1234';
-    const SEO_YEOJIN_DEFAULT_SRC = '서여진_2.png';
-    const SEO_YEOJIN_FALLBACK_SRC = 'https://placehold.co/240x280/e6ede9/455b4f?text=%EC%84%9C%EC%97%AC%EC%A7%84';
+    const SEO_YEOJIN_DEFAULT_SRC = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280">
+        <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f3f7f2"/><stop offset="1" stop-color="#dce9df"/></linearGradient></defs>
+        <rect width="240" height="280" rx="28" fill="url(#bg)"/><circle cx="120" cy="112" r="72" fill="#4b3b36"/>
+        <path d="M48 111c0-52 30-83 72-83s72 31 72 83v58H48z" fill="#493832"/>
+        <ellipse cx="120" cy="117" rx="52" ry="64" fill="#f7d9c5"/>
+        <path d="M68 100c8-43 28-61 53-61 32 0 52 23 55 59-20-13-34-27-43-44-14 22-35 38-65 46z" fill="#493832"/>
+        <path d="M79 114q12-9 24 0M137 114q12-9 24 0" fill="none" stroke="#493832" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="94" cy="126" r="4" fill="#493832"/><circle cx="146" cy="126" r="4" fill="#493832"/>
+        <path d="M105 151q15 13 30 0" fill="none" stroke="#c87578" stroke-width="4" stroke-linecap="round"/><ellipse cx="79" cy="143" rx="10" ry="6" fill="#efaaaa" opacity=".65"/><ellipse cx="161" cy="143" rx="10" ry="6" fill="#efaaaa" opacity=".65"/>
+        <path d="M46 280q4-78 74-78t74 78" fill="#fffdf8"/><path d="M91 207l29 29 29-29" fill="#8da99a"/><path d="M109 236h22l-11 44z" fill="#587264"/>
+        <path d="M55 99q-9 62 16 95M185 99q9 62-16 95" fill="none" stroke="#493832" stroke-width="14" stroke-linecap="round"/>
+        <text x="120" y="265" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#455b4f">서여진</text>
+      </svg>`);
+    const SEO_YEOJIN_FALLBACK_SRC = SEO_YEOJIN_DEFAULT_SRC;
 
     const STORAGE_KEY = 'respect_minigame_state_v3';
     const ACCOUNTS_KEY = 'respect_minigame_accounts_v3';
@@ -810,6 +845,8 @@
     let supabaseClient = null;
     let supabaseStudentId = null;
     let supabaseReady = false;
+    let onlinePresenceChannel = null;
+    let onlineFriends = [];
     let publicHallCol = null;
     let publicPraiseCol = null;
     let teacherConfigDoc = null;
@@ -870,6 +907,97 @@
       } catch (e) {}
     }
 
+    function getClassRoomChannelName() {
+      const code = String((window.SUPABASE_CONFIG || {}).classCode || 'CLASS-01').replace(/[^a-zA-Z0-9_-]/g, '-');
+      return `respect-online-${code}`;
+    }
+
+    function updateOnlineFriendCount() {
+      const count = onlineFriends.filter((f) => f.user_id !== supabaseStudentId).length;
+      const el = document.getElementById('online-friend-count');
+      if (el) el.textContent = `🟢 접속 친구 ${count}명`;
+    }
+
+    function renderFriendsGallery() {
+      const grid = document.getElementById('friends-gallery-grid');
+      const empty = document.getElementById('friends-gallery-empty');
+      const summary = document.getElementById('gallery-online-summary');
+      if (!grid || !empty || !summary) return;
+      const others = onlineFriends.filter((f) => f.user_id !== supabaseStudentId);
+      summary.textContent = `현재 같은 모임에 ${others.length}명의 친구가 접속 중이에요.`;
+      grid.innerHTML = '';
+      empty.classList.toggle('hidden', others.length > 0);
+      others.forEach((friend) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-2xl border border-stonebg-200 bg-white p-3 text-center shadow-sm';
+        const avatar = document.createElement('div');
+        avatar.className = 'w-16 h-16 mx-auto rounded-2xl overflow-hidden bg-sage-50 border border-sage-100 mb-2';
+        const img = document.createElement('img'); img.src = SEO_YEOJIN_DEFAULT_SRC; img.alt = '기본 캐릭터'; img.className = 'w-full h-full object-cover'; avatar.appendChild(img);
+        const name = document.createElement('p'); name.className = 'font-black text-sm text-slate-800 truncate'; name.textContent = friend.nickname || '이름 없는 친구';
+        const trait = document.createElement('p'); trait.className = 'text-[11px] text-slate-500 mt-1 truncate'; trait.textContent = friend.trait || '성향 탐색 중';
+        const select = document.createElement('button'); select.type = 'button'; select.className = 'mt-3 w-full py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-black'; select.textContent = '이 친구 선택';
+        select.addEventListener('click', () => assignBuddy(friend));
+        card.append(avatar, name, trait, select); grid.appendChild(card);
+      });
+      updateOnlineFriendCount();
+    }
+
+    async function refreshOnlineFriends() {
+      if (!supabaseReady || !onlinePresenceChannel) {
+        onlineFriends = [];
+        renderFriendsGallery();
+        const summary = document.getElementById('gallery-online-summary');
+        if (summary) summary.textContent = '실시간 접속 친구를 보려면 Supabase 연결이 필요해요.';
+        return;
+      }
+      const state = onlinePresenceChannel.presenceState();
+      onlineFriends = Object.values(state).flat().map((p) => ({
+        user_id: p.user_id, nickname: p.nickname, trait: p.trait || '성향 탐색 중'
+      }));
+      renderFriendsGallery();
+    }
+
+    async function trackMyPresence() {
+      if (!supabaseReady || !supabaseClient || !supabaseStudentId) return;
+      const payload = {
+        user_id: supabaseStudentId,
+        nickname: String(appState.nickname || '친구').slice(0, 12),
+        trait: Array.isArray(appState.selectedStyles) && appState.selectedStyles.length ? appState.selectedStyles[0] : '성향 탐색 중',
+        online_at: new Date().toISOString()
+      };
+      if (!onlinePresenceChannel) {
+        onlinePresenceChannel = supabaseClient.channel(getClassRoomChannelName(), { config: { presence: { key: supabaseStudentId } } });
+        onlinePresenceChannel
+          .on('presence', { event: 'sync' }, refreshOnlineFriends)
+          .subscribe(async (status) => {
+            if (status === 'SUBSCRIBED') {
+              await onlinePresenceChannel.track(payload);
+              await refreshOnlineFriends();
+            }
+          });
+      } else {
+        await onlinePresenceChannel.track(payload);
+        await refreshOnlineFriends();
+      }
+    }
+
+    async function assignBuddy(friend) {
+      if (!friend || friend.user_id === supabaseStudentId) return;
+      appState.matchedBuddy = {
+        nickname: friend.nickname || '게임 친구',
+        trait: friend.trait || '성향 탐색 중',
+        tip: '서로의 생각을 듣고 다른 점을 존중하며 함께 퀴즈를 풀어 보세요.'
+      };
+      saveLocalState(); renderMatchedBuddyUI();
+      document.getElementById('friends-gallery-modal').classList.add('hidden');
+      document.getElementById('friends-gallery-modal').classList.remove('flex');
+      playTone('match'); spawnFloatingEmojis(['🎲', '🌸', '💖'], 6);
+      document.getElementById('character-mood-badge').textContent = '친구 매칭 완료!';
+      document.getElementById('character-speech').textContent = `"${appState.matchedBuddy.nickname}" 친구와 짝이 되었어요! 서로의 성향을 존중하며 퀴즈를 풀어 보자 😊`;
+      await addEmpathyPoints(10);
+      showToast(`"${appState.matchedBuddy.nickname}" 친구와 배정되었어요! (+10 누적 공감점수)`);
+    }
+
     async function initSupabaseIfAvailable() {
       const badge = document.getElementById('db-status-badge');
       try {
@@ -901,6 +1029,7 @@
         badge.title = '응답과 활동 결과가 클라우드에 자동 저장됩니다.';
         // 네트워크가 복구되면 미전송된 로컬 기록을 재전송합니다.
         await syncPendingRecordsToSupabase();
+        await trackMyPresence();
       } catch (error) {
         console.error('Supabase 연결 오류:', error);
         badge.textContent = '● DB 연결 확인 필요';
@@ -1083,6 +1212,7 @@
           last_seen_at: new Date().toISOString()
         }, { onConflict: 'id' });
         if (error) console.warn('학생 닉네임 저장 실패:', error.message);
+        await trackMyPresence();
       }
       await syncUserScoreToCloudAndHall();
       return true;
@@ -1171,23 +1301,18 @@
       tipEl.textContent = `💡 ${appState.matchedBuddy.tip}`;
     }
 
-    function assignRandomBuddy() {
-      const candidates = ONLINE_BUDDIES_POOL.filter((b) => b.nickname !== appState.nickname);
-      const pool = candidates.length ? candidates : ONLINE_BUDDIES_POOL;
-      const picked = pool[Math.floor(Math.random() * pool.length)];
-
-      appState.matchedBuddy = picked;
-      saveLocalState();
-      renderMatchedBuddyUI();
-      playTone('match');
-      spawnFloatingEmojis(['🎲', '🌸', '💖'], 6);
-
-      document.getElementById('character-mood-badge').textContent = '친구 매칭 완료!';
-      document.getElementById('character-speech').textContent =
-        `"${picked.nickname}" 친구와 짝이 되었어요! "${picked.trait}" 성향을 가진 친구니까 서로 다름을 존중하며 퀴즈를 풀어 보자 😊`;
-
-      addEmpathyPoints(10);
-      showToast(`"${picked.nickname}" 친구와 배정되었어요! (+10 누적 공감점수)`);
+    async function assignRandomBuddy() {
+      await refreshOnlineFriends();
+      const candidates = onlineFriends.filter((f) => f.user_id !== supabaseStudentId);
+      if (!candidates.length) {
+        showToast('현재 접속 중인 친구가 없어요. 친구에게 같은 게임 주소를 공유해 주세요.');
+        const modal = document.getElementById('friends-gallery-modal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        renderFriendsGallery();
+        return;
+      }
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      await assignBuddy(picked);
     }
 
     /**
@@ -1820,31 +1945,49 @@
       const sidebar = document.getElementById('sidebar-rail');
       const backdrop = document.getElementById('mobile-drawer-backdrop');
       const closeDrawer = () => {
+        sidebar.classList.remove('drawer-open');
         sidebar.classList.add('-translate-x-full');
         backdrop.classList.add('hidden');
       };
 
       document.getElementById('mobile-menu-btn').addEventListener('click', () => {
         sidebar.classList.remove('-translate-x-full');
+        sidebar.classList.add('drawer-open');
         backdrop.classList.remove('hidden');
       });
       backdrop.addEventListener('click', closeDrawer);
 
+      const openFriendsGallery = async () => {
+        const modal = document.getElementById('friends-gallery-modal');
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        await refreshOnlineFriends();
+      };
+      document.getElementById('open-friends-gallery-btn').addEventListener('click', openFriendsGallery);
+      document.getElementById('close-friends-gallery-btn').addEventListener('click', () => {
+        const modal = document.getElementById('friends-gallery-modal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+      });
+      document.getElementById('refresh-friends-gallery-btn').addEventListener('click', refreshOnlineFriends);
+      document.getElementById('friends-gallery-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'friends-gallery-modal') { e.currentTarget.classList.add('hidden'); e.currentTarget.classList.remove('flex'); }
+      });
+
       document.querySelectorAll('.rail-item').forEach((item) => {
-        item.addEventListener('click', () => {
+        item.addEventListener('click', async () => {
           closeDrawer();
+          document.querySelectorAll('.rail-item').forEach((el) => el.classList.remove('active', 'bg-sage-600', 'text-white'));
+          item.classList.add('active', 'bg-sage-600', 'text-white');
           const key = item.getAttribute('data-rail');
-          if (key === 'quiz-home') {
-            switchMainTab('solve');
-            return;
-          }
+          if (key === 'quiz-home' || key === 'explore') { switchMainTab('solve'); document.getElementById('quiz-question-container')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+          if (key === 'chat') { switchMainTab('praise'); return; }
+          if (key === 'archive' || key === 'records') { switchMainTab('hall'); return; }
+          if (key === 'profile') { document.getElementById('profile-stage')?.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+          if (key === 'friends') { await openFriendsGallery(); return; }
           const info = railInfo[key];
           if (info) {
             document.getElementById('rail-modal-icon').textContent = info.icon;
             document.getElementById('rail-modal-title').textContent = info.title;
             document.getElementById('rail-modal-body').textContent = info.body;
-            railModal.classList.remove('hidden');
-            railModal.classList.add('flex');
+            railModal.classList.remove('hidden'); railModal.classList.add('flex');
           }
         });
       });

@@ -44,10 +44,10 @@ create table if not exists public.respect_quiz_rounds (
   unique(student_id, round_key)
 );
 
-create index if not exists idx_students_class_code on public.respect_students(class_code);
-create index if not exists idx_answers_student_time on public.respect_quiz_answers(student_id, answered_at desc);
-create index if not exists idx_answers_question on public.respect_quiz_answers(question_id);
-create index if not exists idx_rounds_student_time on public.respect_quiz_rounds(student_id, completed_at desc);
+create index if not exists idx_respect_students_class_code on public.respect_students(class_code);
+create index if not exists idx_respect_answers_student_time on public.respect_quiz_answers(student_id, answered_at desc);
+create index if not exists idx_respect_answers_question on public.respect_quiz_answers(question_id);
+create index if not exists idx_respect_rounds_student_time on public.respect_quiz_rounds(student_id, completed_at desc);
 
 -- 교사 여부 확인 함수. respect_teacher_profiles 테이블을 직접 노출하지 않고 RLS 정책에서 사용.
 create or replace function public.respect_is_teacher()
@@ -82,27 +82,27 @@ grant select, insert on public.respect_quiz_answers to authenticated;
 grant select, insert, update on public.respect_quiz_rounds to authenticated;
 
 -- 교사 계정은 전체 학급 데이터를 읽을 수 있음. 교사 프로필은 본인 행만 조회 가능.
-drop policy if exists teacher_profile_self_read on public.respect_teacher_profiles;
-create policy teacher_profile_self_read on public.respect_teacher_profiles
+drop policy if exists respect_teacher_profile_self_read on public.respect_teacher_profiles;
+create policy respect_teacher_profile_self_read on public.respect_teacher_profiles
 for select to authenticated
 using (user_id = (select auth.uid()));
 
 -- 학생은 익명 인증 계정으로 자기 프로필만 생성/수정/조회.
-drop policy if exists student_self_read on public.respect_students;
-create policy student_self_read on public.respect_students
+drop policy if exists respect_student_self_read on public.respect_students;
+create policy respect_student_self_read on public.respect_students
 for select to authenticated
 using (id = (select auth.uid()) or (select public.respect_is_teacher()));
 
-drop policy if exists student_anon_insert_self on public.respect_students;
-create policy student_anon_insert_self on public.respect_students
+drop policy if exists respect_student_anon_insert_self on public.respect_students;
+create policy respect_student_anon_insert_self on public.respect_students
 for insert to authenticated
 with check (
   id = (select auth.uid())
   and coalesce((select auth.jwt() ->> 'is_anonymous'), 'false') = 'true'
 );
 
-drop policy if exists student_anon_update_self on public.respect_students;
-create policy student_anon_update_self on public.respect_students
+drop policy if exists respect_student_anon_update_self on public.respect_students;
+create policy respect_student_anon_update_self on public.respect_students
 for update to authenticated
 using (
   id = (select auth.uid())
@@ -111,8 +111,8 @@ using (
 with check (id = (select auth.uid()));
 
 -- 학생 응답: 학생은 자기 응답만 INSERT/SELECT. 교사는 전체 응답 SELECT.
-drop policy if exists answers_self_insert on public.respect_quiz_answers;
-create policy answers_self_insert on public.respect_quiz_answers
+drop policy if exists respect_answers_self_insert on public.respect_quiz_answers;
+create policy respect_answers_self_insert on public.respect_quiz_answers
 for insert to authenticated
 with check (
   student_id = (select auth.uid())
@@ -120,14 +120,14 @@ with check (
   and exists (select 1 from public.respect_students s where s.id = student_id)
 );
 
-drop policy if exists answers_self_or_teacher_read on public.respect_quiz_answers;
-create policy answers_self_or_teacher_read on public.respect_quiz_answers
+drop policy if exists respect_answers_self_or_teacher_read on public.respect_quiz_answers;
+create policy respect_answers_self_or_teacher_read on public.respect_quiz_answers
 for select to authenticated
 using (student_id = (select auth.uid()) or (select public.respect_is_teacher()));
 
 -- 라운드 결과: 학생은 자기 결과만 쓰고 읽으며, 교사는 전체 결과를 읽음.
-drop policy if exists rounds_self_insert on public.respect_quiz_rounds;
-create policy rounds_self_insert on public.respect_quiz_rounds
+drop policy if exists respect_rounds_self_insert on public.respect_quiz_rounds;
+create policy respect_rounds_self_insert on public.respect_quiz_rounds
 for insert to authenticated
 with check (
   student_id = (select auth.uid())
@@ -135,19 +135,19 @@ with check (
   and exists (select 1 from public.respect_students s where s.id = student_id)
 );
 
-drop policy if exists rounds_self_update on public.respect_quiz_rounds;
-create policy rounds_self_update on public.respect_quiz_rounds
+drop policy if exists respect_rounds_self_update on public.respect_quiz_rounds;
+create policy respect_rounds_self_update on public.respect_quiz_rounds
 for update to authenticated
 using (student_id = (select auth.uid()))
 with check (student_id = (select auth.uid()));
 
-drop policy if exists rounds_self_or_teacher_read on public.respect_quiz_rounds;
-create policy rounds_self_or_teacher_read on public.respect_quiz_rounds
+drop policy if exists respect_rounds_self_or_teacher_read on public.respect_quiz_rounds;
+create policy respect_rounds_self_or_teacher_read on public.respect_quiz_rounds
 for select to authenticated
 using (student_id = (select auth.uid()) or (select public.respect_is_teacher()));
 
 -- 교사 계정 등록 후 아래 형태의 INSERT를 실행합니다.
--- 실제 이메일을 입력해 auth.users에서 생성된 ID를 teacher_profiles에 등록하세요.
+-- 실제 이메일을 입력해 auth.users에서 생성된 ID를 respect_teacher_profiles에 등록하세요.
 -- insert into public.respect_teacher_profiles (user_id, display_name)
 -- select id, '담당 교사' from auth.users where email = 'teacher@example.com'
 -- on conflict (user_id) do update set display_name = excluded.display_name, active = true;
